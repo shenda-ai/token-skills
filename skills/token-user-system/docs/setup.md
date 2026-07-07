@@ -15,6 +15,15 @@ export TUS_BASE_URL=http://localhost:7081
 export TUS_ACCESS_TOKEN=eyJhbGciOiJIUzUxMiJ9...
 ```
 
+Optional platform headers (mirrors front-end request.js interceptor):
+
+```bash
+export TUS_ACCOUNT_TYPE=1
+export TUS_PLATFORM_TYPE=web
+export TUS_CRYPTO_VERSION=1.0.0
+export TUS_DEVICE_TYPE=pc
+```
+
 Alternatively, create a `.env` file (make sure it's in `.gitignore`). Environment variables are preferred over `.env` files because `.env` files risk accidental commits even with `.gitignore` in place. If you do use `.env`, never commit it to version control.
 
 ## Mental Model
@@ -29,13 +38,18 @@ ${CLAUDE_SKILL_DIR}/scripts/api.js <action> [args...]
 
 ## Authentication
 
-Every API request uses JWT Bearer token auth:
+The skill sends a **wrapped token** so the server bypasses parameter encryption (AES key is not needed client-side):
 
 ```text
-Authorization: Bearer <TUS_ACCESS_TOKEN>
+Authorization: SKILL.<TUS_ACCESS_TOKEN>
 ```
 
-The token is passed via the `Authorization` header. No `New-Api-User` header is required.
+The backend unwraps it to `Bearer <token>` and skips the crypto pipeline. Downstream filters (JWT authentication) receive a normal Bearer token.
+
+This design means:
+- The AES encryption key **never leaves the server**
+- Skill clients do not need to implement AES encryption
+- The wrapped token is still a valid JWT — it is just prefixed with `SKILL.` so the server knows to skip crypto
 
 ## Error Handling
 

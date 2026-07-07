@@ -48,7 +48,16 @@ The API returns responses in this format:
 }
 ```
 
-## Security
+## Authentication
 
-- Do not expose `TUS_ACCESS_TOKEN` in chat, files, code, logs, or command arguments.
-- All API calls go through the provided scripts rather than using `curl`, `wget`, `fetch`, or other HTTP clients directly.
+The skill sends a standard Bearer token plus fixed headers so the server skips parameter encryption (AES key is not needed client-side):
+
+```text
+Authorization: Bearer <TUS_ACCESS_TOKEN>
+Crypto-Version: *.*.*      # tells server to skip AES decryption
+accountType: S_             # skill identifier
+platformType: skill          # request source
+DeviceType: pc               # device type
+```
+
+Platform headers are sent automatically; no extra configuration required.

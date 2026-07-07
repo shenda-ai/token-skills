@@ -22,13 +22,16 @@ if (!action) {
 // --- Helpers ---
 
 async function apiCall(method, path, body) {
-  const fetchOptions = {
-    method,
-    headers: {
-      Authorization: `Bearer ${ACCESS_TOKEN}`,
-      "Content-Type": "application/json",
-    },
+  const headers = {
+    Authorization: `Bearer ${ACCESS_TOKEN}`,
+    "Content-Type": "application/json",
+    "Crypto-Version": "*.*.*",   // skip server-side AES decryption
+    accountType: "S_",             // fixed skill identifier
+    platformType: "skill",         // request source
+    DeviceType: "pc",              // device type
   };
+
+  const fetchOptions = { method, headers };
 
   if (body) {
     fetchOptions.body = JSON.stringify(body);
